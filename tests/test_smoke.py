@@ -211,6 +211,31 @@ def test_main_word_and_partial_recipe():
     assert "we cannot say this recipe is low-carbon" in src and "Not compared" in src
 
 
+def test_value_costs_swaps_and_links():
+    """Dev log 11: euros per serving for every recipe, best swaps that can be applied together,
+    low-cost goal, and real supermarket search links."""
+    from co2e import get_matcher, ingredient_co2e, load_recipes, recipe_co2e
+    from planner import plan_week, proteins_are_unique, swap_meal, weekly_total
+    from shop import load_catalogue
+    from value import add_costs, best_swaps, recipe_costs, search_link, weekly_cost
+    recipes, ingredients = load_recipes()
+    res = ingredient_co2e(ingredients, get_matcher("labels"))
+    recipes = add_costs(recipe_co2e(recipes, res), recipe_costs(res, load_catalogue(), recipes))
+    assert recipes["priced"].all() and (recipes["eur_serving"] > 0).all()
+    week = plan_week(recipes, "omnivore", goal="variety")
+    swaps = best_swaps(week, recipes, "omnivore")
+    assert not swaps.empty and (swaps["kg_saved"] > 0).all() and swaps["day"].is_unique
+    new = week
+    for _, s in swaps.iterrows():
+        new = swap_meal(new, recipes, "omnivore", s["day"], s["to_recipe_id"])
+    assert proteins_are_unique(new)
+    assert abs((weekly_total(week) - weekly_total(new)) - swaps["kg_saved"].sum()) < 0.05
+    assert abs((weekly_cost(week) - weekly_cost(new)) - swaps["eur_saved"].sum()) < 0.05
+    cheap = plan_week(recipes, "omnivore", goal="low_cost")
+    assert weekly_cost(cheap) <= weekly_cost(week)
+    assert search_link("Mercadona", "lenteja cocida").endswith("query=lenteja+cocida")
+
+
 if __name__ == "__main__":
     test_every_diet_gets_a_valid_week()
     test_swap_keeps_the_rules()
@@ -223,4 +248,5 @@ if __name__ == "__main__":
     test_own_recipe_flexible_parser_memory_and_swaps()
     test_fewshot_examples_only_from_tune()
     test_main_word_and_partial_recipe()
+    test_value_costs_swaps_and_links()
     print("Smoke test passed")

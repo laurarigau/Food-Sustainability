@@ -14,6 +14,8 @@
 | 07 | 13 Nov 2026 | [AI Matcher Revision 2 and Review Fixes](07_dev_log_ai_rev2_and_review_fixes.md)   |
 | 08 | 18 Nov 2026 | [Clean-Environment Check and Presentation](08_dev_log_clean_check_and_presentation.md) |
 | 09 | 20 Nov 2026 | [AI + team check, "Analyse your recipe" and swaps](09_dev_log_ai_in_the_app.md) |
+| 10 | 2 Dec 2026  | [Shopping list and simulated home delivery](10_dev_log_shopping_delivery.md) |
+| 11 | 17 Dec 2026 | [Added value: carbon and money, real supermarket links](11_dev_log_added_value_carbon_and_money.md) |
 
 ## Current Status (updated 13 Nov 2026)
 

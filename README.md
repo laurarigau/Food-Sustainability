@@ -65,7 +65,11 @@ The AI option only appears in the app when these packages are installed.
 
 ### What the app does
 
-- **📅 Weekly plan** — 7 meals for your diet, kg CO₂e per meal and per week, replace meals and see the saving.
+- **📅 Weekly plan** — 7 meals for your diet, kg CO₂e **and €** per meal and per week (goals: lower carbon,
+  lower cost or variety), the **best changes for this week** ranked by CO₂e saved with the money saved next
+  to them, and the impact over a year (dev log 11).
+- **🛒 Buy the ingredients** — the week as a shopping list in supermarket packs, with a link to each product at
+  **Mercadona** or **Dia**, a CSV download, and a simulated home-delivery order (dev logs 10 and 11).
   Default matching **"AI + team check"**: an LLM (Qwen 2.5 14B + verify, answers precomputed in notebook 09,
   `data/ingredient_matches_llm.csv`) proposes the Agribalyse food for every ingredient and the team label
   confirms or corrects it. The panel *"What did the AI do?"* shows where the AI was right.
@@ -108,6 +112,7 @@ tests/       test_smoke.py
   Meals with an unmatched ingredient are marked as *incomplete* and excluded from savings comparisons.
 - Automatic matching (RapidFuzz and AI) makes confident mistakes; their CO₂e numbers are not verified.
 - A lower estimated footprint is not, by itself, proof of a real environmental impact.
+- Prices are approximate Spanish supermarket prices typed in by the team, not live; the FreshCart checkout is simulated.
 
 ## Team
 

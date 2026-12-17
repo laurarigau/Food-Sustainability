@@ -7,7 +7,8 @@ Rules:
   3. Goal "low_carbon": prefer the recipes with the lowest kg CO2e per serving.
      Recipes with a complete estimate come first: an incomplete estimate looks lower
      only because some ingredients are missing.
-     Goal "variety": random choice (fixed seed for reproducible demos).
+     Goal "low_cost": prefer the cheapest recipes per serving (needs the column eur_serving,
+     added by value.add_costs). Goal "variety": random choice (fixed seed for reproducible demos).
 """
 import random
 
@@ -36,10 +37,15 @@ def plan_week(recipes: pd.DataFrame, diet: str, goal: str = "low_carbon", seed: 
     if goal == "low_carbon":
         pool = pool.assign(_incomplete=~pool["complete"]).sort_values(["_incomplete", "kg_co2e_serving"])
         pool = pool.drop(columns="_incomplete")
+    elif goal == "low_cost":
+        if "eur_serving" not in pool:
+            raise ValueError("goal 'low_cost' needs recipe prices (value.add_costs)")
+        pool = pool.assign(_incomplete=~pool["complete"]).sort_values(["_incomplete", "eur_serving", "kg_co2e_serving"])
+        pool = pool.drop(columns="_incomplete")
     elif goal == "variety":
         pool = pool.sample(frac=1, random_state=seed)
     else:
-        raise ValueError("goal must be 'low_carbon' or 'variety'")
+        raise ValueError("goal must be 'low_carbon', 'low_cost' or 'variety'")
 
     chosen, used_proteins = [], set()
     for _, r in pool.iterrows():

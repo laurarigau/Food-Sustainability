@@ -4,8 +4,11 @@ Run from the repository root:
     pip install -r requirements.txt
     streamlit run src/app.py
 
-Two tabs:
-  - Weekly plan: 7 meals for your diet, CO2e per meal and per week, replace meals and compare.
+Three tabs:
+  - Weekly plan: 7 meals for your diet, CO2e AND cost per meal and per week, the best changes ranked by
+    CO2e saved with the money saved next to them, and the yearly impact (value.py, dev log 11).
+  - Buy the ingredients: shopping list in supermarket packs, links to the real product search at
+    Mercadona or Dia, CSV download, and a simulated home-delivery order (dev log 10).
     Default matching "AI + team check": the LLM answers (precomputed, notebook 09) are shown next
     to the team check, so you can see what the AI got right and what the team corrected.
   - Analyse your recipe: write your own recipe (EN/ES/CA) and get its CO2e. If a local Ollama model
@@ -22,6 +25,7 @@ from own_recipe import RecipeAnalyser, apply_swaps, parse_recipe, parse_servings
 from planner import ALLOWED_TAGS, DAYS, alternatives, plan_week, swap_meal, swap_savings, weekly_total
 from shop import (FREE_DELIVERY_FROM, SLOTS, STORE_NAME, build_basket, delivery_days, load_catalogue,
                   order_number, shopping_list, totals)
+from value import SUPERMARKETS, add_costs, best_swaps, per_year, recipe_costs, search_link, weekly_cost
 
 MATCHER_LABELS = {
     "ai_checked": "AI + team check (recommended)",
@@ -49,7 +53,9 @@ def load_data(matcher_name: str):
     """Recipes with kg CO2e per serving, and the ingredient-level matches behind them."""
     recipes, ingredients = load_recipes()
     ingredient_results = ingredient_co2e(ingredients, get_matcher(matcher_name))
-    return recipe_co2e(recipes, ingredient_results), ingredient_results
+    recipes = recipe_co2e(recipes, ingredient_results)
+    recipes = add_costs(recipes, recipe_costs(ingredient_results, load_catalogue(), recipes))
+    return recipes, ingredient_results
 
 
 @st.cache_resource(show_spinner=False)
@@ -89,8 +95,9 @@ diet = st.sidebar.selectbox("Dietary preference", options=list(ALLOWED_TAGS), fo
 
 goal = st.sidebar.selectbox(
     "Planning goal",
-    options=["low_carbon", "variety"],
-    format_func=lambda x: {"variety": "More variety", "low_carbon": "Lower carbon footprint"}[x],
+    options=["low_carbon", "low_cost", "variety"],
+    format_func=lambda x: {"variety": "More variety", "low_carbon": "Lower carbon footprint",
+                           "low_cost": "Lower cost"}[x],
 )
 
 people = int(st.sidebar.number_input("Number of people", min_value=1, max_value=10, value=1, step=1))
@@ -190,9 +197,11 @@ def render_plan() -> None:
     current_total = weekly_total(plan, people)
     saved, comparable = swap_savings(original_plan, plan, people)
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2, col3, col4 = st.columns(4)
     col1.metric("Meals planned", len(plan))
     col2.metric("Weekly CO₂e" if all_complete(plan) else "Known weekly CO₂e", f"{current_total:.2f} kg")
+    col4.metric("Weekly food cost", f"{weekly_cost(plan, people):.2f} €",
+                help="Price of the ingredients you eat (grams × price per gram), not of the packs you buy.")
     if comparable and abs(saved) < 0.005:
         col3.metric("Change vs original plan", "No change yet")
     elif comparable:
@@ -218,11 +227,13 @@ def render_plan() -> None:
 
     # ------------------------------------------------------------ DAILY MEALS
     for _, meal in plan.iterrows():
-        with st.expander(f"{meal['day']} — {meal['recipe_name']} · {fmt_kg(meal['kg_co2e_serving'])}"):
-            c1, c2, c3 = st.columns(3)
+        with st.expander(f"{meal['day']} — {meal['recipe_name']} · {fmt_kg(meal['kg_co2e_serving'])} · "
+                         f"{meal['eur_serving']:.2f} €"):
+            c1, c2, c3, c4 = st.columns(4)
             c1.write(f"**Dietary category**  \n{str(meal['dietary_tag']).capitalize()}")
             c2.write(f"**Main protein**  \n{str(meal['main_protein']).capitalize()}")
             c3.write(f"**Estimated emissions per serving**  \n{fmt_kg(meal['kg_co2e_serving'])}")
+            c4.write(f"**Cost per serving**  \n{meal['eur_serving']:.2f} €")
 
             if not meal["complete"]:
                 st.warning(f"Incomplete estimate. No confident match for: {meal['uncertain_ingredients']}")
@@ -245,6 +256,10 @@ def render_plan() -> None:
 
     st.divider()
 
+    # ------------------------------------------------------------ BEST CHANGES (carbon + money)
+    render_best_swaps(plan, recipes, plan_diet)
+    st.divider()
+
     # ------------------------------------------------------------ REPLACE A MEAL
     st.subheader("🔄 Replace a meal")
     st.write(
@@ -264,7 +279,8 @@ def render_plan() -> None:
     else:
         labels = {
             f"{o['recipe_name']} — {o['kg_co2e_serving']:.2f} kg CO₂e "
-            f"({o['kg_co2e_serving'] - current_meal['kg_co2e_serving']:+.2f})": o["recipe_id"]
+            f"({o['kg_co2e_serving'] - current_meal['kg_co2e_serving']:+.2f}) · {o['eur_serving']:.2f} € "
+            f"({o['eur_serving'] - current_meal['eur_serving']:+.2f} €)": o["recipe_id"]
             for _, o in options.iterrows()
         }
         choice = st.selectbox("Choose an alternative meal (lowest CO₂e first)", options=list(labels))
@@ -287,10 +303,17 @@ def render_plan() -> None:
     elif not comparable:
         st.warning("Saving not calculated: a replaced meal has an incomplete estimate.")
     elif saved > 0:
+        eur = weekly_cost(original_plan, people) - weekly_cost(plan, people)
+        money = (f"and **save {eur:.2f} €**" if eur > 0.005 else
+                 f"and cost {abs(eur):.2f} € more" if eur < -0.005 else "at the same cost")
         st.success(
             f"Your {changed_days} change(s) reduce the estimated footprint by **{saved:.2f} kg CO₂e** "
-            f"per week for {people} person(s)."
+            f"per week {money} for {people} person(s)."
         )
+        y1, y2 = st.columns(2)
+        y1.metric("CO₂e avoided in a year", f"{per_year(saved):.0f} kg")
+        y2.metric("Money saved in a year" if eur >= 0 else "Extra cost in a year", f"{per_year(abs(eur)):.0f} €",
+                  help="Over 52 weeks, with this week's prices and the same number of people.")
     elif saved < 0:
         st.info(f"Your {changed_days} change(s) increase the estimated footprint by {abs(saved):.2f} kg CO₂e.")
     else:
@@ -300,6 +323,36 @@ def render_plan() -> None:
         "Estimates use Agribalyse 3.2 (kg CO₂e per kg of food) and one meal per day. "
         "A lower estimate is not proof of a real reduction in emissions."
     )
+
+
+def render_best_swaps(plan: pd.DataFrame, recipes: pd.DataFrame, plan_diet: str) -> None:
+    """Top 3 changes for this week, ranked by CO2e saved, with the money saved next to them."""
+    st.subheader("💡 Best changes for this week")
+    swaps = best_swaps(plan, recipes, plan_diet, people)
+    if swaps.empty:
+        st.success("Your week is already the lowest-carbon option the rules allow: no change saves CO₂e.")
+        return
+    st.write("The changes that save the most CO₂e (same diet rules, they can all be applied together), "
+             "with what they do to your bill:")
+    for k, s in swaps.iterrows():
+        money = (f"save {s['eur_saved']:.2f} €" if s["eur_saved"] > 0.005 else
+                 f"costs {abs(s['eur_saved']):.2f} € more" if s["eur_saved"] < -0.005 else "same cost")
+        c1, c2 = st.columns([5, 1])
+        c1.markdown(f"**{s['day']}:** {s['from_recipe']} → **{s['to_recipe']}** · "
+                    f"−{s['kg_saved']:.2f} kg CO₂e · {money} per week")
+        if k == 0 and c2.button("Apply", key=f"apply_{s['day']}_{s['to_recipe_id']}", type="primary"):
+            st.session_state["plan"] = swap_meal(plan, recipes, plan_diet, s["day"], s["to_recipe_id"])
+            st.rerun()
+    if st.button(f"Apply all {len(swaps)}", key="apply_all_swaps"):
+        new = plan
+        for _, s in swaps.iterrows():
+            new = swap_meal(new, recipes, plan_diet, s["day"], s["to_recipe_id"])
+        st.session_state["plan"] = new
+        st.rerun()
+    total_kg, total_eur = swaps["kg_saved"].sum(), swaps["eur_saved"].sum()
+    st.caption(f"All {len(swaps)} together: −{total_kg:.2f} kg CO₂e and "
+               f"{'−' if total_eur >= 0 else '+'}{abs(total_eur):.2f} € per week — about "
+               f"{per_year(total_kg):.0f} kg CO₂e a year for {people} person(s).")
 
 
 def render_shop() -> None:
@@ -317,6 +370,8 @@ def render_shop() -> None:
 
     st.write(f"Everything you need for the **7 meals** of your plan for **{people} person(s)**, "
              "turned into supermarket packs. Untick what you already have at home.")
+    store = st.radio("Find each product in your supermarket", list(SUPERMARKETS), horizontal=True,
+                     help="Opens the real product search of the store's online shop in a new tab.")
     editor = pd.DataFrame({
         "Buy": True,
         "Aisle": basket["aisle"],
@@ -325,9 +380,11 @@ def render_shop() -> None:
         "Packs": basket["packs"],
         "Price (€)": basket["cost_eur"],
         "kg CO₂e": basket["kg_co2e"].round(2),
+        f"Find at {store}": [search_link(store, t) if pd.notna(t) else None for t in basket["search_es"]],
     })
     edited = st.data_editor(editor, hide_index=True, width="stretch", disabled=list(editor.columns[1:]),
-                            key=f"basket_{'-'.join(plan['recipe_id'])}_{people}")
+                            key=f"basket_{'-'.join(plan['recipe_id'])}_{people}",
+                            column_config={f"Find at {store}": st.column_config.LinkColumn(display_text="Search ↗")})
     chosen = basket[edited["Buy"].values & basket["product_name"].notna().values]
     t = totals(chosen)
 
@@ -336,6 +393,11 @@ def render_shop() -> None:
     c2.metric("Subtotal", f"{t['subtotal']:.2f} €")
     c3.metric("Delivery", "Free" if t["delivery"] == 0 else f"{t['delivery']:.2f} €")
     c4.metric("Food footprint of the week", f"{weekly_total(plan, people):.2f} kg CO₂e")
+    eaten = float((chosen["grams"] * chosen["price_eur"] / chosen["pack_g"]).sum())
+    if t["subtotal"] > 0:
+        st.caption(f"Of the {t['subtotal']:.2f} € you buy, about **{eaten:.2f} €** is eaten in this week's meals; "
+                   "the rest stays in your pantry (whole packs of oil, butter, spices...). Plan next week with it "
+                   "to avoid food waste.")
     if 0 < t["subtotal"] < FREE_DELIVERY_FROM:
         st.caption(f"Add {FREE_DELIVERY_FROM - t['subtotal']:.2f} € more for free delivery.")
     st.caption("Tip: replacing a meat meal in the 📅 Weekly plan tab usually lowers both the CO₂e and the bill — "
@@ -344,6 +406,12 @@ def render_shop() -> None:
     if chosen.empty:
         st.info("Your basket is empty.")
         return
+
+    shopping = pd.DataFrame({"Aisle": chosen["aisle"], "Product": chosen["product_name"],
+                             "Packs": chosen["packs"], "Price (€)": chosen["cost_eur"],
+                             f"Search at {store}": [search_link(store, t) for t in chosen["search_es"]]})
+    st.download_button("⬇️ Download the shopping list (CSV)", shopping.to_csv(index=False).encode("utf-8"),
+                       file_name="shopping_list.csv", mime="text/csv")
 
     st.divider()
     st.markdown("#### 🚚 Home delivery")
