@@ -1,49 +1,49 @@
-ingredient_clean,product_name,pack_g,price_eur,aisle
-avocado,Avocado (2 units),400,2.49,Fruit & vegetables
-beef,Minced beef 5% fat,500,5.95,Meat & fish
-bell pepper,Red bell peppers,500,1.79,Fruit & vegetables
-black bean,Black beans (cooked jar),400,1.15,Pantry
-broccoli,Broccoli,500,1.69,Fruit & vegetables
-burger bun,Burger buns (4 units),300,1.25,Bakery
-butter,Butter,250,2.35,Dairy & eggs
-cabbage,Green cabbage,1000,1.39,Fruit & vegetables
-carrot,Carrots,1000,0.99,Fruit & vegetables
-celery,Celery,500,1.29,Fruit & vegetables
-cheddar,Grated cheddar cheese,200,2.05,Dairy & eggs
-chicken,Chicken breast fillets,500,4.65,Meat & fish
-chickpea,Chickpeas (cooked jar),400,0.95,Pantry
-chorizo,Chorizo sausage,250,2.40,Meat & fish
-coconut milk,Coconut milk,400,1.45,Pantry
-corn tortilla,Corn tortillas (10 units),300,1.65,Bakery
-egg,Free-range eggs (12 units),720,2.95,Dairy & eggs
-garlic,Garlic (net),250,1.35,Fruit & vegetables
-green pea,Frozen green peas,1000,1.85,Frozen
-hake,Hake fillets (frozen),400,4.20,Meat & fish
-kidney bean,Red kidney beans (cooked jar),400,1.05,Pantry
-lamb,Lamb chops,400,7.90,Meat & fish
-lemon,Lemons,500,1.49,Fruit & vegetables
-lentil,Brown lentils (dry),1000,2.10,Pantry
-lettuce,Romaine lettuce,400,0.99,Fruit & vegetables
-mushroom,White mushrooms,250,1.39,Fruit & vegetables
-noodles,Egg noodles,250,1.10,Pantry
-olive oil,Extra virgin olive oil,1000,8.95,Pantry
-onion,Onions (net),1000,1.29,Fruit & vegetables
-parmesan,Grated parmesan,100,2.15,Dairy & eggs
-pasta,Spaghetti,500,0.85,Pantry
-peanut butter,Peanut butter,350,2.60,Pantry
-pork,Pork loin fillets,500,4.10,Meat & fish
-potato,Potatoes,2000,2.49,Fruit & vegetables
-rice,Round rice,1000,1.35,Pantry
-salmon,Salmon fillets,400,6.95,Meat & fish
-shrimp,Peeled prawns (frozen),300,4.50,Frozen
-soy sauce,Soy sauce,150,1.20,Pantry
-spinach,Baby spinach,250,1.45,Fruit & vegetables
-split pea,Split peas (dry),500,1.30,Pantry
-sunflower oil,Sunflower oil,1000,1.95,Pantry
-tofu,Firm tofu,400,1.95,Fridge
-tomato,Vine tomatoes,1000,2.29,Fruit & vegetables
-tuna,Tuna in olive oil (3 cans),240,3.45,Pantry
-turkey,Turkey breast fillets,500,4.95,Meat & fish
-wheat tortilla,Wheat tortillas (8 units),320,1.55,Bakery
-white bean,White beans (cooked jar),400,1.05,Pantry
-zucchini,Zucchini,500,1.19,Fruit & vegetables
+ingredient_clean,product_name,pack_g,price_eur,aisle,search_es
+avocado,Avocado (2 units),400,2.49,Fruit & vegetables,aguacate
+beef,Minced beef 5% fat,500,5.95,Meat & fish,carne picada ternera
+bell pepper,Red bell peppers,500,1.79,Fruit & vegetables,pimiento rojo
+black bean,Black beans (cooked jar),400,1.15,Pantry,alubia negra cocida
+broccoli,Broccoli,500,1.69,Fruit & vegetables,brocoli
+burger bun,Burger buns (4 units),300,1.25,Bakery,pan hamburguesa
+butter,Butter,250,2.35,Dairy & eggs,mantequilla
+cabbage,Green cabbage,1000,1.39,Fruit & vegetables,col
+carrot,Carrots,1000,0.99,Fruit & vegetables,zanahoria
+celery,Celery,500,1.29,Fruit & vegetables,apio
+cheddar,Grated cheddar cheese,200,2.05,Dairy & eggs,queso cheddar rallado
+chicken,Chicken breast fillets,500,4.65,Meat & fish,pechuga pollo
+chickpea,Chickpeas (cooked jar),400,0.95,Pantry,garbanzo cocido
+chorizo,Chorizo sausage,250,2.4,Meat & fish,chorizo
+coconut milk,Coconut milk,400,1.45,Pantry,leche de coco
+corn tortilla,Corn tortillas (10 units),300,1.65,Bakery,tortilla maiz
+egg,Free-range eggs (12 units),720,2.95,Dairy & eggs,huevos
+garlic,Garlic (net),250,1.35,Fruit & vegetables,ajo
+green pea,Frozen green peas,1000,1.85,Frozen,guisantes congelados
+hake,Hake fillets (frozen),400,4.2,Meat & fish,merluza congelada
+kidney bean,Red kidney beans (cooked jar),400,1.05,Pantry,alubia roja cocida
+lamb,Lamb chops,400,7.9,Meat & fish,chuletas cordero
+lemon,Lemons,500,1.49,Fruit & vegetables,limon
+lentil,"Cooked lentils (jar, 400 g drained)",400,0.9,Pantry,lenteja cocida
+lettuce,Romaine lettuce,400,0.99,Fruit & vegetables,lechuga romana
+mushroom,White mushrooms,250,1.39,Fruit & vegetables,champiñon
+noodles,Egg noodles,250,1.1,Pantry,fideos de huevo
+olive oil,Extra virgin olive oil,1000,8.95,Pantry,aceite de oliva virgen extra
+onion,Onions (net),1000,1.29,Fruit & vegetables,cebolla
+parmesan,Grated parmesan,100,2.15,Dairy & eggs,queso parmesano rallado
+pasta,Spaghetti,500,0.85,Pantry,espagueti
+peanut butter,Peanut butter,350,2.6,Pantry,crema de cacahuete
+pork,Pork loin fillets,500,4.1,Meat & fish,lomo de cerdo
+potato,Potatoes,2000,2.49,Fruit & vegetables,patatas
+rice,Round rice,1000,1.35,Pantry,arroz redondo
+salmon,Salmon fillets,400,6.95,Meat & fish,salmon
+shrimp,Peeled prawns (frozen),300,4.5,Frozen,gamba pelada
+soy sauce,Soy sauce,150,1.2,Pantry,salsa de soja
+spinach,Baby spinach,250,1.45,Fruit & vegetables,espinacas
+split pea,Split peas (dry),500,1.3,Pantry,guisante partido
+sunflower oil,Sunflower oil,1000,1.95,Pantry,aceite de girasol
+tofu,Firm tofu,400,1.95,Fridge,tofu
+tomato,Vine tomatoes,1000,2.29,Fruit & vegetables,tomate
+tuna,Tuna in olive oil (3 cans),240,3.45,Pantry,atun en aceite de oliva
+turkey,Turkey breast fillets,500,4.95,Meat & fish,pechuga pavo
+wheat tortilla,Wheat tortillas (8 units),320,1.55,Bakery,tortillas de trigo
+white bean,White beans (cooked jar),400,1.05,Pantry,alubia blanca cocida
+zucchini,Zucchini,500,1.19,Fruit & vegetables,calabacin
